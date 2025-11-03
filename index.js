@@ -1,36 +1,33 @@
-const jsonfile = require("jsonfile");
+const fs = require("fs");
 const moment = require("moment");
 const simpleGit = require("simple-git");
-const random = require("random");
 
 const git = simpleGit();
 const path = "./data.json";
 
 async function makeCommit(n) {
   if (n === 0) {
-    await git.push();
-    
+    await git.push("origin", "main");
     return;
   }
 
-  const x = random.int(0, 54);
-  const y = random.int(0, 6);
+  const x = Math.floor(Math.random() * 55); // weeks
+  const y = Math.floor(Math.random() * 7);  // days
+
   const date = moment()
-    .subtract(1, "y")
-    .add(1, "d")
-    .add(x, "w")
-    .add(y, "d")
+    .subtract(1, "year")
+    .add(1, "day")
+    .add(x, "weeks")
+    .add(y, "days")
     .format();
 
-  const data = { date };
-  await jsonfile.writeFile(path, data);
+  const data = { id: n, date: date, random: Math.random() };
+  fs.writeFileSync(path, JSON.stringify(data));
 
   await git.add([path]);
-  await git.commit(date, { "--date": date });
-
- 
+  await git.commit(`Commit #${n} on ${date}`, { "--date": date });
 
   await makeCommit(n - 1);
 }
 
-makeCommit(100);
+makeCommit(300);
